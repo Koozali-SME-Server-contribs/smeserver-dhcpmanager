@@ -1,0 +1,63 @@
+<div id='dhcpd-scan'>
+	<table><tr><td>
+	%= button_to $c->l('dhcpd_REFRESH') => '/dhcpd3', onclick=>"showSpinnerNetwork1()", id=>"scanNetwork1"
+	<button class ="btn btn-primary spinnerButtonOverlay"  type = "submit" id="loadingNetwork1" style="display:true">
+	  Scanning  <!--%= $c->l('dhcpd_CONNECTED_IP')-->
+	  <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+	</button>
+
+	</td>
+	</tr>
+	
+    </table>   	
+    <table class="sme-border TableSort"><thead>
+		<tr>
+			<th class='sme-border'>
+				%=l 'dhcpd_NETWORK_NAME'
+			</th>
+			<th class='sme-border'>
+				%=l 'dhcpd_IP'
+			</th>
+			<th class='sme-border'>
+				%=l 'dhcpd_MAC_ADDRESS'
+			</th>
+
+		</tr>
+		</thead>
+		<tbody>
+        % foreach my $ip (@$scanresults) {
+        <tr>
+			%= t td => (class => 'sme-border') => $ip->{Network}
+			%= t td => (class => 'sme-border') => $ip->{ip}
+			%= t td => (class => 'sme-border') => $ip->{mac}
+		</tr>
+		%} 
+		</tbody>
+	</table>
+	%= hidden_field "hiddenmsg"=>"", id=>"hiddenmsg"
+   	<br />
+	%= button_to $c->l('dhcpd_CLICK_HERE_TO_MAIN_PANEL') => '/dhcpd'
+
+	%= javascript begin
+		function Wol_confirm(event,msg,current){
+			const getMAC = /.*MAC\=(.*)\&name.*/;
+			var MAC = current.href.match(getMAC)[1];
+			if (confirm(msg+": MAC: "+MAC)) 
+			{ return true;}
+			else {event.preventDefault();return false;}
+		}
+
+			
+	%end
+
+
+</div>
+%= javascript begin
+	document.getElementById("loadingNetwork1").style.display="none";
+  
+	function showSpinnerNetwork1(){
+	  document.getElementById("scanNetwork1").style.display="none";
+	  document.getElementById("loadingNetwork1").style.display="inline";
+	}
+
+%end

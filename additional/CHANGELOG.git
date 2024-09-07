@@ -1,0 +1,44 @@
+commit 32e8789987dd6d89bbb42ad185093498bca89604
+Author: Stephane de Labrusse <stephdl@de-labrusse.fr>
+Date:   Wed Aug 12 22:53:07 2015 +0200
+
+    * Wed Aug 12 2015 Stephane de Labrusse <stephdl@de-labrusse.fr> smeserver-dhcpmanager-2.0-1.sme
+    -Translations added
+    -new WebUI
+
+commit 1994a7fb43151918a6b3df2ab6418333fdaa357e
+Author: Stephane de Labrusse <stephdl@de-labrusse.fr>
+Date:   Sat May 24 07:53:25 2014 +0200
+
+    +for  my $event (qw(conf-dhcpmanager))
+
+commit c18e05a7168bd2e0303c3cc3930e7d94a20c2a8f
+Author: Stephane de Labrusse <stephdl@de-labrusse.fr>
+Date:   Sun May 18 15:46:19 2014 +0200
+
+    adapted dhcpd.leases field to fill the ip table
+
+commit 0154e031e4f38e335b044db924161c800e350c96
+Author: Stephane de Labrusse <stephdl@de-labrusse.fr>
+Date:   Sun May 18 14:17:21 2014 +0200
+
+    * Sun May 18 2014 Stephane de Labrusse <stephdl@de-labrusse.fr> smeserver-dhcpmanager-1.5-12
+    - First release to sme9
+
+commit e5d6cec17417efd30df0e34b32556828e56dc608
+Author: Stephane de Labrusse <stephdl@de-labrusse.fr>
+Date:   Sat Mar 29 17:26:51 2014 +0100
+
+    patch removed to be compatible with git behaviour
+
+commit 226444f78be2905c2f8245e31f4661f696e80425
+Author: Stephane de Labrusse <stephdl@de-labrusse.fr>
+Date:   Fri Mar 28 20:53:49 2014 +0100
+
+    initial release
+
+commit ee9afd2cf74635d13613eeb6da1e15a12461de23
+Author: Stéphane de Labrusse <stephdl@de-labrusse.fr>
+Date:   Fri Mar 28 12:07:40 2014 -0700
+
+    Initial commit
