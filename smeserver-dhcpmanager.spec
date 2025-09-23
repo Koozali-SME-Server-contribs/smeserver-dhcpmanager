@@ -1,6 +1,6 @@
 %define name smeserver-dhcpmanager
 %define version 2.0.4
-%define release 20
+%define release 21
 
 Summary: provide a dhcp panel in the server-manager for The SME Server
 Name: %{name}
@@ -25,6 +25,9 @@ AutoReqProv: no
 Implementation of some feature arround dhcp clients like : wol, cleaning dhcpd.leases, Scan of your network etc//
 
 %changelog
+* Tue Sep 23 2025 Brian Read <brianr@koozali.org> 2.0.4-21.sme
+- Change $config to config in layout file(s) [SME: 13171]
+
 * Sun Sep 08 2024 fix-e-smith-pkg.sh by Trevor Batley <trevor@batley.id.au> 2.0.4-20.sme
 - Fix e-smith references in smeserver-dhcpmanager [SME: 12732]
 
