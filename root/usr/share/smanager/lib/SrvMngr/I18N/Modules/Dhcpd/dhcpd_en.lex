@@ -56,7 +56,7 @@
     'dhcpd_REMOVE'                          => 'Remove',
     'dhcpd_SAVE/RESTART'                       => 'Save/Restart',
     'dhcpd_SAVE_TITLE'       =>      'After changing settings above, you must save and restart dhcpd.',
-    'dhcpd_SCANNING_NETWORK_TITLE'   =>      'Scanning your network, the time needed depends of your subnet mask',
+    'dhcpd_SCANNING_NETWORK_TITLE'   =>      'Scanning your network, the time needed depends on your subnet mask',
     'dhcpd_SCAN_YOUR_NETWORK'    => 'Scan your network',
     'dhcpd_SCAN_YOUR_NETWORK_TITLE' =>      'Scan your network to show active devices :',
     'dhcpd_SECONDARY_DNS_ADDRESS'    => 'Secondary DNS',

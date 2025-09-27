@@ -1,6 +1,6 @@
 %define name smeserver-dhcpmanager
 %define version 2.0.4
-%define release 23
+%define release 24
 
 Summary: provide a dhcp panel in the server-manager for The SME Server
 Name: %{name}
@@ -25,6 +25,10 @@ AutoReqProv: no
 Implementation of some feature arround dhcp clients like : wol, cleaning dhcpd.leases, Scan of your network etc//
 
 %changelog
+* Sat Sep 27 2025 Brian Read <brianr@koozali.org> 2.0.4-24.sme
+- Fix crash in network scan [SME: 13180]
+- Remove spinners as no longer necessary [SME: 13189]
+
 * Wed Sep 24 2025 Brian Read <brianr@koozali.org> 2.0.4-23.sme
 - Sort out archive on git stopping local archive update [SME: 13171]
 

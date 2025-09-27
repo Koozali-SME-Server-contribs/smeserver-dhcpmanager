@@ -1,11 +1,6 @@
 <div id='dhcpd-leases'>
 	<table><tr><td>
-		%= button_to $c->l('dhcpd_REFRESH') => '/dhcpd1', onclick=>"showSpinnerLeases()", id=>"scanLeases"
-		<button class ="btn btn-primary spinnerButtonOverlay"  type = "submit" id="load" style="display:true">
-		  Scanning  <!--%= $c->l('dhcpd_CONNECTED_IP')-->
-		  <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
-		</button>
-
+		%= button_to $c->l('dhcpd_REFRESH') => '/dhcpd1', id=>"scanLeases"
 		</td><td>
 		%= button_to $c->l('dhcpd_REMOVE_ALL_LEASES') => '/dhcpd4'
 		</td>
@@ -76,38 +71,5 @@
 		%= hidden_field "hiddenmsg"=>"", id=>"hiddenmsg"
    	<br />
 	%= button_to $c->l('dhcpd_CLICK_HERE_TO_MAIN_PANEL') => '/dhcpd'
-
-	%= javascript begin
-		function Wol_confirm(event,msg,current){
-			const getMAC = /.*MAC\=(.*)\&name.*/;
-			var MAC = current.href.match(getMAC)[1];
-			if (confirm(msg+": MAC: "+MAC)) 
-			{ return true;}
-			else {event.preventDefault();return false;}
-		}
-
-		function Winpop_confirm(event,msg,current){
-			const getIP = /.*ip\=(.*)/;
-			var IP = ": IP: "+current.href.match(getIP)[1];
-			msg = msg.replace("$",IP);
-			var retVal = prompt(msg); 
-			if (retVal) {
-				//Write it away in a hidden field
-				$hidden = document.getElementById("hiddenMsg");
-				$hidden.value = retVal;
-				return true;
-			} else {event.preventDefault();return false;}
-		}
-
-		function Remove_lease_confirm(event,msg,current){
-			const getIP = /.*ip\=(.*)/;
-			var IP = current.href.match(getIP)[1];
-			if (confirm(msg+" IP: "+IP))
-			{ return true;}
-			else {event.preventDefault();return false;}
-		}
-			
-	%end
-
 
 </div>
