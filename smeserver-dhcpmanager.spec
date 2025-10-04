@@ -1,6 +1,6 @@
 %define name smeserver-dhcpmanager
 %define version 2.0.4
-%define release 24
+%define release 25
 
 Summary: provide a dhcp panel in the server-manager for The SME Server
 Name: %{name}
@@ -25,6 +25,9 @@ AutoReqProv: no
 Implementation of some feature arround dhcp clients like : wol, cleaning dhcpd.leases, Scan of your network etc//
 
 %changelog
+* Sat Oct 04 2025 Brian Read <brianr@koozali.org> 2.0.4-25.sme
+- Remove smanager-refresh from spec file [SME: 13212]
+
 * Sat Sep 27 2025 Brian Read <brianr@koozali.org> 2.0.4-24.sme
 - Fix crash in network scan [SME: 13180]
 - Remove spinners as no longer necessary [SME: 13189]
@@ -175,10 +178,6 @@ rm -rf %{name}-%{version}
 %preun
 
 %post
-if (systemctl list-unit-files |grep smanager) then
-  echo "Smanager restart in spec file"
-  /sbin/e-smith/signal-event smanager-refresh;
-fi
 true
 
 
