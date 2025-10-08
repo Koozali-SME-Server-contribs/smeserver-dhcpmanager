@@ -1,6 +1,6 @@
 %define name smeserver-dhcpmanager
 %define version 2.0.4
-%define release 27
+%define release 28
 
 Summary: provide a dhcp panel in the server-manager for The SME Server
 Name: %{name}
@@ -25,6 +25,9 @@ AutoReqProv: no
 Implementation of some feature arround dhcp clients like : wol, cleaning dhcpd.leases, Scan of your network etc//
 
 %changelog
+* Tue Oct 07 2025 Brian Read <brianr@koozali.org> 2.0.4-28.sme
+- Apply change from startform to start_form and endform to end_form to CGI panels [SME: 12775-87]
+
 * Sun Oct 05 2025 Brian Read <brianr@koozali.org> 2.0.4-27.sme
 - Add UTF8 and avoid potential DB caching problems [SME: 13209]
 
