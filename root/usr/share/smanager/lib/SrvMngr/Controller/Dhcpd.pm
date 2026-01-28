@@ -334,7 +334,7 @@ sub do_delete_all_leases {
 	#
 	my $c = shift;
     my $ret = delete_all_leases($c);
-	if ($ret == 'ok') { 
+	if ($ret eq 'ok') { 
 		$dhcp_data{"success"}="dhcpd_SUCCESSFULLY_SAVED_SETTINGS";
 		do_leases($c);
 	}	
@@ -354,7 +354,7 @@ sub do_delete_one_lease {
     # If deletion not ok return message
     # else return "ok"
     my $ret = delete_one_lease($c);
-	if ($ret == 'ok') { 
+	if ($ret eq 'ok') { 
 		$dhcp_data{"success"}="dhcpd_SUCCESSFULLY_SAVED_SETTINGS";
 		do_leases($c);
 	}	
@@ -431,7 +431,7 @@ sub Perform_Del_Lease($){
         	if ( "$_" =~ /lease $ip/ ) {
                 	$del_current = "1" ;
         	}
-        	if ( $del_current == "0" ) { print OUTFILE "$_" ; }
+        	if ( $del_current eq "0" ) { print OUTFILE "$_" ; }
         	if ( "$_" =~ /}/ ) {
                 	$del_current = "0" ;
         	}
@@ -589,6 +589,8 @@ sub Load_leases ($){
 	open(FILE,"<$name_file") || die "Read error $name_file, Error: $!" ;
 	
 	#Parcours du fichier dhcpd.leases
+	# Initialize before the loop
+	$work_line = "";
 	while (<FILE>) { 
 		# suppression des commentaires
 		if ($_ =~ /^#/) { next; }
@@ -642,14 +644,14 @@ sub Load_leases ($){
 	foreach (@liste_computer){
 		my @computer = split(/;/, $_) ;		
 		#we want to sort elements the array by mac address
-		$computer[11] =  uc($computer[11]) ;
+		$computer[11] =  uc($computer[11] // '') ;
 		push @mac, ($computer[11]);
 		my @count;
 		push  @count , (grep /$computer[11]/ , @mac);
 		next if (scalar @count > 1);
 		#we start the table if it is a valid IP   
 		if ( $computer[0] ) {
-			$computer[12] =  uc($computer[12]) ;
+			$computer[12] =  uc($computer[12] // '') ;
 			my $datedeb = $computer[2] . "-" . $computer[3] ;
 			my $datefin = $computer[5] . "-" . $computer[6] ;
 			my $status = 'dhcpd_NOT_CHECKED';
@@ -703,8 +705,8 @@ sub Perform_Wake_Up($){
     my $q = shift;
 
     ###Get Mac Adress
-    my $mac = uc($q->param('mac'));
-    my $name = uc($q->param('name'));
+    my $mac = uc($q->param('MAC') // '');
+    my $name = uc($q->param('name') // '');
 	
 	#Send Wake Up to the station
 	#Old version obsolete since 1.5.0 - system ("/usr/bin/wol","$mac") ;

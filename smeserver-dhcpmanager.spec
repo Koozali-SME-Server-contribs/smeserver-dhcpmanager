@@ -1,6 +1,6 @@
 %define name smeserver-dhcpmanager
 %define version 2.0.4
-%define release 28
+%define release 29
 
 Summary: provide a dhcp panel in the server-manager for The SME Server
 Name: %{name}
@@ -25,6 +25,10 @@ AutoReqProv: no
 Implementation of some feature arround dhcp clients like : wol, cleaning dhcpd.leases, Scan of your network etc//
 
 %changelog
+* Wed Jan 28 2026 Brian Read <brianr@koozali.org> 2.0.4-29.sme
+- Remove colspan in header fdor lease table (not needed anyway [SME: 13410]
+- Fix up various uninitialised vars errors in controller [SME: 13410]
+
 * Tue Oct 07 2025 Brian Read <brianr@koozali.org> 2.0.4-28.sme
 - Apply change from startform to start_form and endform to end_form to CGI panels [SME: 12775-87]
 

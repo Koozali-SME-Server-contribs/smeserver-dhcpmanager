@@ -41,7 +41,7 @@
 			<th class='sme-border'>
 				%=l 'dhcpd_MAC_ADDRESS'
 			</th>
-			<th class='sme-border' colspan=2>
+			<th class='sme-border'>
 				%=l 'dhcpd_ACTION'
 			</th>
 		</tr>
@@ -55,7 +55,7 @@
 				% if ($ip->{wol} =~ /ACTIVE/) {
 					<center><%==l $ip->{wol}%></center>
 				%} else { 
-					<a href="/smanager/dhcpd9??state=wake_up&MAC=<%= $ip->{mac}%>&name=<%= $ip->{name}%>" onclick="Wol_confirm(event,'<%=$c->l('dhcpd_WAKING_A_REMOTE_COMPUTER')%>',this);"><center><%==l $ip->{wol}%></center></a>
+					<a href="/smanager/dhcpd9?state=wake_up&MAC=<%= $ip->{mac}%>&name=<%= $ip->{name}%>" onclick="Wol_confirm(event,'<%=$c->l('dhcpd_WAKING_A_REMOTE_COMPUTER')%>',this);"><center><%==l $ip->{wol}%></center></a>
 				%}
 			</td>
 			%= t td => (class => 'sme-border') => $ip->{start}
