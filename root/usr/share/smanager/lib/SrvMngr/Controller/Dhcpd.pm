@@ -110,9 +110,13 @@ sub do_leases {
     my $title = $c->l("dhcpd_MANAGING_DHCP_CLIENT");
     my $modul = '';
     my $trt   = "LEASES";
-   	$dhcp_data{"check"}  = [[$c->l('dhcpd_ENABLED'),'enabled'],
-							[$c->l('dhcpd_DISABLED'),'disabled']
-                            ];
+    
+   	#$dhcp_data{"check"}  = [[$c->l('dhcpd_ENABLED'),'enabled'],
+	#						[$c->l('dhcpd_DISABLED'),'disabled']
+    #                        ];
+    
+    $c->app->log->info("Check on call to do_leases:".$c->param("check"));
+    #my $fred = 1/0;
     $dhcp_data{trt} = $trt;
     $dhcp_data{"first"} = '';
     my @leases = get_leases_in_array($c);
@@ -162,12 +166,12 @@ sub do_update_config {
 	# If parameters do not validate, then return error message.
 	# else write into config DB, and...
 	# signal-event and ...return ok
-	$dhcp_data{"success"}  ="";
+	#$dhcp_data{success}  ="";
 	my $ret = Main_Save($c);
 	if ($ret eq 'ok') { 
-		$dhcp_data{"success"}="dhcpd_SUCCESSFULLY_SAVED_SETTINGS";
+		$c->stash{"success"=>"dhcpd_SUCCESSFULLY_SAVED_SETTINGS"};
 	} else {
-		$dhcp_data{"error"}=$ret;
+		$c->stash{error}=$ret;
 	}
 	do_display($c);
     return;
@@ -182,7 +186,7 @@ sub do_update_check {
     ##Initiate get method --> create record object
     my $sme_record  = $dbh_sme->get('dhcpd');
     $sme_record->set_prop('check' , $dhcpd_check);
-	$dhcp_data{"success"}="dhcpd_SUCCESSFULLY_SAVED_SETTINGS";
+	$dhcp_data{success}="dhcpd_SUCCESSFULLY_SAVED_SETTINGS";
     do_display($c);
 	return;
 }
@@ -335,10 +339,10 @@ sub do_delete_all_leases {
 	my $c = shift;
     my $ret = delete_all_leases($c);
 	if ($ret eq 'ok') { 
-		$dhcp_data{"success"}="dhcpd_SUCCESSFULLY_SAVED_SETTINGS";
+		$c->stash{success}="dhcpd_SUCCESSFULLY_SAVED_SETTINGS";
 		do_leases($c);
 	}	
-	else {$dhcp_data{"error"}=$ret;}
+	else {$c->stash{error}=$ret;}
     return ;
 }
 
@@ -355,10 +359,10 @@ sub do_delete_one_lease {
     # else return "ok"
     my $ret = delete_one_lease($c);
 	if ($ret eq 'ok') { 
-		$dhcp_data{"success"}="dhcpd_SUCCESSFULLY_SAVED_SETTINGS";
+		$c->stash{success}="dhcpd_SUCCESSFULLY_SAVED_SETTINGS";
 		do_leases($c);
 	}	
-	else {$dhcp_data{"error"}=$ret;}
+	else {$c->stash{error}=$ret;}
     return ;
 }
 
@@ -456,28 +460,29 @@ sub dec2bin {
   return $str;
 }
  
+use strict;
+use warnings;
+
 sub netmask2cidr {
     my ($mask, $network) = @_;
-    my @octet = split (/\./, $mask);
-    my @bits;
-    my $binmask;
-    my $binoct;
-    my $bitcount=0;
- 
-    foreach (@octet) {
-      $binoct = dec2bin($_);
-      $binmask = $binmask . substr $binoct, -8;
-    }
-
-    # let's count the 1s
-    @bits = split (//,$binmask);
-    foreach (@bits) {
-      if ($_ eq "1") {
+    my @octets = split /\./, $mask;
+    
+    # Validate 4 octets, each 0-255
+    return undef unless @octets == 4 && !grep { $_ < 0 || $_ > 255 } @octets;
+    
+    my $binmask = join '', map { unpack('B8', pack('C', $_)) } @octets;
+    
+    # Count leading 1s (ensures contiguous for valid CIDR)
+    my $bitcount = 0;
+    for my $bit (split //, $binmask) {
+        last unless $bit eq '1';
         $bitcount++;
-      }
     }
-    my $cidr = $network . "/" . $bitcount;
-    return $cidr;
+    
+    # Validate no 0s interrupting 1s
+    return undef if $binmask =~ /01(?=1)/;
+    
+    return "$network/$bitcount";
 }
 
 sub get_mac_address {
@@ -547,7 +552,7 @@ sub Scan_Local_Network ($) {
    my $cidr = netmask2cidr($mask, $network);
 
 #ok go to use nmap with nmap -T4 -sP network/cidr
-	my @nmap_output= `/usr/bin/nmap --script smb-os-discovery.nse -p U:137,T:139 $cidr|
+	my @nmap_output= `/usr/bin/nmap -sU -sS --script smb-os-discovery.nse -p U:137,T:139 $cidr|
 				/bin/grep -Ev "MAC|NetBIOS|OS CPE"| /bin/grep -E "scan|done|Computer|OS"|
 				/bin/sed -e 's/Nmap scan/-- Scan/g'|/bin/sed -e 's/done/Done/g'|
 				/bin/sed -e 's/Nmap//g'|/bin/sed -e 's/|/  /g'`;
@@ -641,41 +646,55 @@ sub Load_leases ($){
 	my @count = ();
 	my @results = ();
 	my @liste_connected = ();
+	my %seen_mac = ();
+
 	foreach (@liste_computer){
-		my @computer = split(/;/, $_) ;		
-		#we want to sort elements the array by mac address
-		$computer[11] =  uc($computer[11] // '') ;
-		push @mac, ($computer[11]);
-		my @count;
-		push  @count , (grep /$computer[11]/ , @mac);
-		next if (scalar @count > 1);
-		#we start the table if it is a valid IP   
-		if ( $computer[0] ) {
-			$computer[12] =  uc($computer[12] // '') ;
-			my $datedeb = $computer[2] . "-" . $computer[3] ;
-			my $datefin = $computer[5] . "-" . $computer[6] ;
-			my $status = 'dhcpd_NOT_CHECKED';
-			#my $status = '<a href=/smanager/dhcpd1'."?state=wake_up&MAC=" . $computer[11] . "&name=" . $computer[12].">".$q->l('dhcpd_NOT_CHECKED')."</a>";
-			if ( $sme_conf{'check'} =~ /enabled/ ) {
-				use Net::Ping;
-				my($ping_obj) = Net::Ping->new("icmp");
-				# formatage des dates
-				$computer[3] = substr($computer[3],0,5);
-				$computer[6] = substr($computer[6],0,5);
-				if ($ping_obj->ping("$computer[0]")) {
-					push(@liste_connected,$computer[12]) ;
-					$status = 'dhcpd_ACTIVE_DEVICE';
-					#alimentation de la liste des connect�
-				}
-				else { $status = 'dhcpd_WAKE_UP_ACTION';}
-				#else { $status = '<a href=/smanager/dhcpd1'."?state=wake_up&MAC=" . $computer[11] . "&name=" . $computer[12].">".$q->l('dhcpd_WAKE_UP_ACTION')."</a>"; 
-				}
-				my %ipdetails = (ip=>$computer[0],name=>$computer[12],wol=>$status,start=>$datedeb,end=>$datefin,mac=>$computer[11]);
-				push(@results,\%ipdetails);
+		my @computer = split(/;/, $_);
+		
+		$computer[11] = uc($computer[11] // '');
+		
+		# Skip duplicates by MAC (use hash for efficiency)
+		next if exists $seen_mac{$computer[11]};
+		$seen_mac{$computer[11]}++;
+		
+		next unless $computer[0];  # Skip if no IP
+		
+		$computer[12] = uc($computer[12] // '');
+		my $datedeb = $computer[2] . "-" . $computer[3];
+		my $datefin = $computer[5] . "-" . $computer[6];
+		
+		my $status = 'dhcpd_NOT_CHECKED';
+		
+		if ( $q->param("check") =~ /enabled/ ) {
+			# Ultra-fast ARP table lookup (no network traffic)
+			my $arp = `arp -n $computer[0] 2>/dev/null`;
+			#$q->app->log->info("IP: $computer[0]");
+			#$q->app->log->info("ARP RAW: $arp");
+			#$q->app->log->info("ARP LEN: " . length($arp));
+
+			# Test multiple patterns
+			if ($arp =~ /\Q$computer[0]\E.*ether/i) {
+				#$q->app->log->info("MATCH1: IP $computer[0] has ether");
+				push @liste_connected, $computer[12];
+				$status = 'dhcpd_ACTIVE_DEVICE';
+			} elsif ($arp =~ /(incomplete)/i) {
+				#$q->app->log->info("MATCH2: IP $computer[0] incomplete");
+				$status = 'dhcpd_WAKE_UP_ACTION';
+			} else {
+				#$q->app->log->info("NO MATCH: IP $computer[0]");
+				$status = 'dhcpd_WAKE_UP_ACTION';
 			}
-			else {
-				push(@liste_connected,$computer[12]) ;
-			}			
+		}
+		
+		my %ipdetails = (
+			ip     => $computer[0],
+			name   => $computer[12],
+			wol    => $status,
+			start  => $datedeb,
+			end    => $datefin,
+			mac    => $computer[11]
+		);
+		push @results, \%ipdetails;  # Single ref, not double \\
 	}
 	return @results;
 }
@@ -690,7 +709,7 @@ sub winpopup{
 sub do_wol{
 	my $c = shift;
 	my $retVal = Perform_Wake_Up($c);
-	if ($retVal) {$dhcp_data{"success"}  = $retVal;}
+	if ($retVal) {$c->stash{success}  = $retVal;}
 	do_leases($c);
 	return TRUE;
 }

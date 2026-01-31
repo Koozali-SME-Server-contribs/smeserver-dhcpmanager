@@ -5,71 +5,67 @@
 <div id="module" class="module dhcpman-panel">
 
     % if (config->{debug} == 1) {
-	<p>
-		%= dumper $c->current_route
-	</p>
+	<pre>
+		%= dumper "Route:".$c->current_route
+		%= dumper "check:".$dhcp_data->{"params"}->{"check"}
+		%= dumper %$dhcp_data;
+	</pre>
     % }
     
     <h1><%=$title%></h1>
-     %= $modul
-     
-   	%if ($dhcp_data->{first}) {
+    % if ( stash('modul')) {
+		%= $c->render_to_string(inline => stash('modul') );
+    % }
+
+   	%if ($c->stash('first')) {
 	    <br><p>
-		%=$c->render_to_string(inline =>$c->l($dhcp_data->{first}))
+		%=$c->render_to_string(inline =>$c->l($c->stash('first')))
 		</p>
 
-	%} elsif ($dhcp_data->{success}) {
-		<div class='sme-border'>
-			%= $c->l($dhcp_data->{success});
-			</font>
-			</p>
+	%} elsif ($c->stash('success')) {
+		<div class='success '>
+				%= $c->l($c->stash('success'));
 		</div>
+		<br />
 
-	   %} elsif ($dhcp_data->{error}) { 
+	%} elsif ($c->stash('error')) { 
 	   <div class='sme-error'>
-			<font color=red>   
-			%= $c->l($dhcp_data->{error});
-			</font>
-			</p>
+				%= $c->l($c->stash('error'));
     	</div>
-    	
-	   %} elsif ($dhcp_data->{error}) { 
-	   <div class='sme-warning'>
-			<font color=orange>   
-			%= $c->l($dhcp_data->{error});
-			</font>
-			</p>
-    	</div>
-
+		<br />
 	%}
+
 
 	% if ($dhcp_data->{trt} eq 'LEASES') {
 		%= include 'partials/_dhcpd_leases'
 	%} elsif ($dhcp_data->{trt} eq 'SCAN') {
 		%= include 'partials/_dhcpd_scan'
 	%} else {  					#PARAMS
+		% my $check = $dhcp_data->{"params"}->{"check"} // 'disabled';
+		% $c->app->log->info("Check:$check");
 		% my $ip_regex = '^((\d{1,2}|1\d\d|2[0-4]\d|25[0-5])\.){3}(\d{1,2}|1\d\d|2[0-4]\d|25[0-5])$';
-		<table>
-			<tr>
-			<td>
-				%= button_to $c->l('dhcpd_CONNECTED_IP') => '/dhcpd1', id=>"scanLeases"
-			</td><td>	
-				%= button_to $c->l('dhcpd_SCAN_YOUR_NETWORK') => '/dhcpd3', id=>"scanNetwork"
-			</td>
-			</tr>
-		</table>   
+		
+	<div class = "inline-buttons">
+			%= link_to $c->l('dhcpd_scan_leases') => "/dhcpd1?check=disabled", id=>"scanLeases", class => "link link2", title=>$c->l('dhcpd_expanded_scan_leases')
+			%= link_to $c->l('dhcpd_scan_for_live_leases') => "/dhcpd1?check=enabled", id=>"scanLeases", class => "link link2", title=>$c->l('dhcpd_expanded_leases_with_check')
+			%= link_to $c->l('dhcpd_SCAN_YOUR_NETWORK') => '/dhcpd3', id=>"scanNetwork", class=>"link link3", title=>$c->l('dhcpd_expanded_scan_network')
+	</div>
 		<hr /> 
 		<h2> 
 		%= $c->l("dhcpd_DHCPD_SETTINGS_TITLE")
 		</h2>
+
 		% my $btn = l('dhcpd_SAVE/RESTART');
 		%= form_for '/dhcpd5' => (method => 'POST') => begin
+
+<!--
 			<span class=label>
 				%=l 'dhcpd_CHECK_CLIENT_STATUS'
 			</span><span class=data>
 				% param dhcp_check=>$dhcp_data->{"params"}->{"check"};
 				%=select_field  dhcp_check=>$dhcp_data->{"check"}
 			</span><br>
+-->
 			<br />
 			<span class=label>
 				%=l 'dhcpd_STATUS_DHCP_SERVER'

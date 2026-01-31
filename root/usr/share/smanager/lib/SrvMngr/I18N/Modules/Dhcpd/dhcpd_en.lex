@@ -89,3 +89,10 @@
        or  more  declarations  of the same lease in the lease file at the same
        time. In that case,  the  instance  of  that  particular  lease  that
        appears last in the file is the one that is in effect.',
+    'dhcpd_expanded_leases_with_check' => 'Check each lease IP to see if it alive',
+    'dhcpd_expanded_scan_leases' => 'Just show all the leases in the lease file',
+    'dhcpd_expanded_scan_network' => 'Just scan the network showing live IPs, ignoring the lease file - use this if you are not using dhcp',
+    'dhcpd_scan_for_live_leases' => 'Scan for live leases',
+    'dhcpd_scan_leases' => 'Show all leases',
+    'dhcpd_showing_all_leases' => 'All Leases',
+    'dhcpd_showing_live_status' => 'All leases with live indication',

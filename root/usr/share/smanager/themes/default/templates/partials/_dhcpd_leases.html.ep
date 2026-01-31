@@ -1,13 +1,26 @@
 <div id='dhcpd-leases'>
-	<table><tr><td>
-		%= button_to $c->l('dhcpd_REFRESH') => '/dhcpd1', id=>"scanLeases"
-		</td><td>
-		%= button_to $c->l('dhcpd_REMOVE_ALL_LEASES') => '/dhcpd4'
-		</td>
-		</tr>
-    </table>     
+	% my $check_live = $c->param("check") // "disabled"; #passed as a param to template from call
+	% $c->app->log->info("Check from leases template:$check_live");
+	<div class = "inline-buttons">
+		%= link_to $c->l('dhcpd_REFRESH') => '/dhcpd1?check='.$check_live, id=>"scanLeases", class=>"link link1"
+		%# Show the other option
+		% if ( $check_live =~ /enabled/i ) {
+			%= link_to $c->l('dhcpd_scan_leases') => "/dhcpd1?check=disabled", id=>"scanLeases", class => "link link2", title=>$c->l('dhcpd_expanded_scan_leases')
+		% } else {
+			%= link_to $c->l('dhcpd_scan_for_live_leases') => "/dhcpd1?check=enabled", id=>"scanLeases", class => "link link2", title=>$c->l('dhcpd_expanded_leases_with_check')
+		% }
+		%= link_to $c->l('dhcpd_REMOVE_ALL_LEASES') => '/dhcpd4',class=>"link link3"
+    </div>
+	<h2>
+	% if ( $check_live =~ /enabled/i ) {
+		%= l("dhcpd_showing_live_status");
+	% } else {
+		%= l('dhcpd_showing_all_leases');
+	% }
+	</h2>
 
 	% my $btn = l('dhcpd_SAVE/RESTART');
+<!--
 	%= form_for '/dhcpd10' => (method => 'POST') => begin
 		<span class=label>
 			%=l 'dhcpd_CHECK_CLIENT_STATUS'
@@ -21,6 +34,7 @@
 		%= submit_button "$btn", class => 'action'
     % end
     <br>
+-->
 	<table class="sme-border TableSort"><thead>
 		<tr>
 			<th class='sme-border'>
