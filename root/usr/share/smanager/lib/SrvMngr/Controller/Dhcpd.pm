@@ -169,9 +169,9 @@ sub do_update_config {
 	#$dhcp_data{success}  ="";
 	my $ret = Main_Save($c);
 	if ($ret eq 'ok') { 
-		$c->stash{"success"=>"dhcpd_SUCCESSFULLY_SAVED_SETTINGS"};
+		$c->stash->{success}="dhcpd_SUCCESSFULLY_SAVED_SETTINGS";
 	} else {
-		$c->stash{error}=$ret;
+		$c->stash->{error}=$ret;
 	}
 	do_display($c);
     return;
@@ -339,10 +339,10 @@ sub do_delete_all_leases {
 	my $c = shift;
     my $ret = delete_all_leases($c);
 	if ($ret eq 'ok') { 
-		$c->stash{success}="dhcpd_SUCCESSFULLY_SAVED_SETTINGS";
+		$c->stash->{success}="dhcpd_SUCCESSFULLY_SAVED_SETTINGS";
 		do_leases($c);
 	}	
-	else {$c->stash{error}=$ret;}
+	else {$c->stash->{error}=$ret;}
     return ;
 }
 
@@ -359,10 +359,10 @@ sub do_delete_one_lease {
     # else return "ok"
     my $ret = delete_one_lease($c);
 	if ($ret eq 'ok') { 
-		$c->stash{success}="dhcpd_SUCCESSFULLY_SAVED_SETTINGS";
+		$c->stash->{success}="dhcpd_SUCCESSFULLY_SAVED_SETTINGS";
 		do_leases($c);
 	}	
-	else {$c->stash{error}=$ret;}
+	else {$c->stash->{error}=$ret;}
     return ;
 }
 
@@ -709,7 +709,7 @@ sub winpopup{
 sub do_wol{
 	my $c = shift;
 	my $retVal = Perform_Wake_Up($c);
-	if ($retVal) {$c->stash{success}  = $retVal;}
+	if ($retVal) {$c->stash->{success} = $retVal;}
 	do_leases($c);
 	return TRUE;
 }
