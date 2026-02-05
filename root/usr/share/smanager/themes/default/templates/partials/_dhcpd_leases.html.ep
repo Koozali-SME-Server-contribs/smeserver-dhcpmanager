@@ -10,6 +10,7 @@
 			%= link_to $c->l('dhcpd_scan_for_live_leases') => "/dhcpd1?check=enabled", id=>"scanLeases", class => "link link2", title=>$c->l('dhcpd_expanded_leases_with_check')
 		% }
 		%= link_to $c->l('dhcpd_REMOVE_ALL_LEASES') => '/dhcpd4',class=>"link link3"
+		%= link_to $c->l('dhcpd_CLICK_HERE_TO_MAIN_PANEL') => '/dhcpd',class=>"link link4"
     </div>
 	<h2>
 	% if ( $check_live =~ /enabled/i ) {
@@ -84,6 +85,5 @@
 		</table>
 		%= hidden_field "hiddenmsg"=>"", id=>"hiddenmsg"
    	<br />
-	%= button_to $c->l('dhcpd_CLICK_HERE_TO_MAIN_PANEL') => '/dhcpd'
 
 </div>

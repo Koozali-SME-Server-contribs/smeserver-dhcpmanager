@@ -115,7 +115,7 @@ sub do_leases {
 	#						[$c->l('dhcpd_DISABLED'),'disabled']
     #                        ];
     
-    $c->app->log->info("Check on call to do_leases:".$c->param("check"));
+    #$c->app->log->info("Check on call to do_leases:".$c->param("check"));
     #my $fred = 1/0;
     $dhcp_data{trt} = $trt;
     $dhcp_data{"first"} = '';
@@ -580,124 +580,234 @@ sub Scan_Local_Network ($) {
 # Procedure qui charge le dhcpd.conf
 # retourne un tableau contenant les informations
 #=========================================================================
+
 sub Load_leases ($){
 
-    my $q = shift;
-	#Definition de variable
-	use vars qw/
-		@detail $work_line $header /; 
-	my $name_file = '/var/lib/dhcpd/dhcpd.leases'  ;
-    our @liste_computer = '' ;
-  	our $db  = esmith::ConfigDB::UTF8->open() or die("Unable to open Configuration DB");
-	our %sme_conf = $db->get('dhcpd')->props;
-	#Ouverture du fichier en lecture seule
-	open(FILE,"<$name_file") || die "Read error $name_file, Error: $!" ;
-	
-	#Parcours du fichier dhcpd.leases
-	# Initialize before the loop
-	$work_line = "";
-	while (<FILE>) { 
-		# suppression des commentaires
-		if ($_ =~ /^#/) { next; }
-	
-		#spurresion des lignes vides
-		if ($_ =~ /^$/) { next; }
-        #supression de la ligne uid de windows
-		if ($_ =~ /uid/) { next; }
-        #supression de la ligne tstp de XP
-		if ($_ =~ /tstp/) { next; }
-        #supression de la ligne "binding state active"
-		if ($_ =~ /binding/) { next; }
-        #supression de la ligne "next binding state"
-		if ($_ =~ /next/) { next; }         
-		#suprresion des commentaire et des ;
-    	$_ =~ s/\s#.*$//;
-    	$_ =~ s/(;|{) *$//;
-	
-		#supression des espace en debut de lignes
-    	$_ =~ s/^ *\s//;
-		
-		#Suppression des retours chariot en fin de lignes.
-		chomp $_ ;
-        
-		#Chargement d'un tableau avec le contenu de la ligne.
-		(@detail) = split(/ /, $_) ;
-		
-		#initialisation d'un nouveau poste connect�
-		if ($_ =~ /lease/) { 
-			$work_line = "" ; 
-		}
-	
-		$header = shift(@detail);
-		$work_line = $work_line . ";" . join(" ",@detail) ;
-	
-		if ($header =~ /}/) { 
-		    $work_line =~ s/ /;/g;
-    		$work_line =~ s/^;//;
-    		$work_line =~ s/"//g;
-    		$work_line =~ s/;$//;         
-                #we want the last entry is the first element of the array
-		unshift(@liste_computer,$work_line) ;
-		}
-	}
-	close(FILE); 
-	# Now check if up and extract details
-	my @mac = ();
-	my @count = ();
-	my @results = ();
-	my @liste_connected = ();
-	my %seen_mac = ();
+    my $c = shift;  # Changed from $q to $c for Mojolicious app
 
-	foreach (@liste_computer){
-		my @computer = split(/;/, $_);
-		
-		$computer[11] = uc($computer[11] // '');
-		
-		# Skip duplicates by MAC (use hash for efficiency)
-		next if exists $seen_mac{$computer[11]};
-		$seen_mac{$computer[11]}++;
-		
-		next unless $computer[0];  # Skip if no IP
-		
-		$computer[12] = uc($computer[12] // '');
-		my $datedeb = $computer[2] . "-" . $computer[3];
-		my $datefin = $computer[5] . "-" . $computer[6];
-		
-		my $status = 'dhcpd_NOT_CHECKED';
-		
-		if ( $q->param("check") =~ /enabled/ ) {
-			# Ultra-fast ARP table lookup (no network traffic)
-			my $arp = `arp -n $computer[0] 2>/dev/null`;
-			#$q->app->log->info("IP: $computer[0]");
-			#$q->app->log->info("ARP RAW: $arp");
-			#$q->app->log->info("ARP LEN: " . length($arp));
+    $c->app->log->debug("=== Load_leases START ===");
 
-			# Test multiple patterns
-			if ($arp =~ /\Q$computer[0]\E.*ether/i) {
-				#$q->app->log->info("MATCH1: IP $computer[0] has ether");
-				push @liste_connected, $computer[12];
-				$status = 'dhcpd_ACTIVE_DEVICE';
-			} elsif ($arp =~ /(incomplete)/i) {
-				#$q->app->log->info("MATCH2: IP $computer[0] incomplete");
-				$status = 'dhcpd_WAKE_UP_ACTION';
-			} else {
-				#$q->app->log->info("NO MATCH: IP $computer[0]");
-				$status = 'dhcpd_WAKE_UP_ACTION';
-			}
-		}
-		
-		my %ipdetails = (
-			ip     => $computer[0],
-			name   => $computer[12],
-			wol    => $status,
-			start  => $datedeb,
-			end    => $datefin,
-			mac    => $computer[11]
-		);
-		push @results, \%ipdetails;  # Single ref, not double \\
-	}
-	return @results;
+    #Definition de variable
+    use vars qw/
+        %current_lease
+        @results
+        %seen_mac
+    /;
+
+    my $name_file = '/var/lib/dhcpd/dhcpd.leases';
+    $c->app->log->debug("Reading leases file: $name_file");
+
+    our @liste_computer = '';
+    our $db  = esmith::ConfigDB::UTF8->open() or die("Unable to open Configuration DB");
+    our %sme_conf = $db->get('dhcpd')->props;
+
+    #Ouverture du fichier en lecture seule
+    open(FILE,"<$name_file") || do {
+        $c->app->log->error("Read error $name_file, Error: $!");
+        die "Read error $name_file, Error: $!";
+    };
+    $c->app->log->debug("File opened successfully");
+
+    #------------------------------------------------------------------
+    # New parser: read the dhcpd.leases file block by block.
+    # We build a hash %current_lease for each "lease <ip> { ... }".
+    #------------------------------------------------------------------
+
+    my $in_lease = 0;        # Are we currently inside a lease block?
+    my $lease_count = 0;
+    %current_lease = ();
+
+    while (my $line = <FILE>) {
+
+        $lease_count++;
+        if ($lease_count % 100 == 0) {
+            $c->app->log->debug("Processed $lease_count lines...");
+        }
+
+        # suppression des commentaires
+        next if $line =~ /^\s*#/;
+
+        # suppression des lignes vides
+        next if $line =~ /^\s*$/;
+
+        chomp $line;
+
+        # Début d'un bloc lease
+        # Example: lease 192.168.1.85 {
+        if ($line =~ /^\s*lease\s+([\d\.]+)\s*\{/) {
+            $in_lease = 1;
+            %current_lease = ();
+            $current_lease{ip} = $1;
+            $c->app->log->debug("NEW LEASE BLOCK: IP=$1");
+            next;
+        }
+
+        # Si on n'est pas dans un bloc lease, ignorer
+        next unless $in_lease;
+
+        # Fin d'un bloc lease
+        if ($line =~ /^\s*\}\s*$/) {
+
+            $c->app->log->debug("END LEASE BLOCK for IP=" . ($current_lease{ip} // 'UNKNOWN'));
+            $c->app->log->debug("  MAC: " . ($current_lease{mac} // 'NONE'));
+            $c->app->log->debug("  NAME: " . ($current_lease{name} // 'NONE'));
+            $c->app->log->debug("  START: " . ($current_lease{start_date} // 'NONE') . " " . ($current_lease{start_time} // ''));
+            $c->app->log->debug("  END: " . ($current_lease{end_date} // 'NONE') . " " . ($current_lease{end_time} // ''));
+
+            # Normalise la MAC en majuscules
+            $current_lease{mac} = uc($current_lease{mac} // '');
+
+            # Sauter si aucune IP ou MAC détectée (bloc non utile)
+            unless ($current_lease{ip} && $current_lease{mac}) {
+                $c->app->log->warn("SKIPPING incomplete lease: IP=" . ($current_lease{ip} // 'NONE') . " MAC=" . ($current_lease{mac} // 'NONE'));
+                $in_lease = 0;
+                %current_lease = ();
+                next;
+            }
+
+            # Éviter les doublons par MAC : ne garder que la dernière entrée
+            $seen_mac{$current_lease{mac}} = {%current_lease};
+            $c->app->log->debug("STORED LEASE: MAC=$current_lease{mac} IP=$current_lease{ip} (total unique MACs: " . scalar(keys %seen_mac) . ")");
+
+            # Réinitialiser le contexte de bloc
+            $in_lease = 0;
+            %current_lease = ();
+            next;
+        }
+
+        # À partir d'ici on est dans un bloc lease: analyser les champs connus
+
+        # starts 3 2025/12/31 18:48:57;
+        if ($line =~ /^\s*starts\s+\d+\s+(\d{4}\/\d{2}\/\d{2})\s+(\d{2}:\d{2}:\d{2});/) {
+            $current_lease{start_date} = $1;
+            $current_lease{start_time} = $2;
+            $c->app->log->debug("  PARSED starts: $1 $2");
+            next;
+        }
+
+        # ends 4 2026/01/01 18:48:57;
+        if ($line =~ /^\s*ends\s+\d+\s+(\d{4}\/\d{2}\/\d{2})\s+(\d{2}:\d{2}:\d{2});/) {
+            $current_lease{end_date} = $1;
+            $current_lease{end_time} = $2;
+            $c->app->log->debug("  PARSED ends: $1 $2");
+            next;
+        }
+
+        # cltt 3 2025/12/31 18:48:57;
+        if ($line =~ /^\s*cltt\s+\d+\s+(\d{4}\/\d{2}\/\d{2})\s+(\d{2}:\d{2}:\d{2});/) {
+            $current_lease{cltt_date} = $1;
+            $current_lease{cltt_time} = $2;
+            $c->app->log->debug("  PARSED cltt: $1 $2");
+            next;
+        }
+
+        # hardware ethernet 00:21:6b:30:e5:d8;
+        if ($line =~ /^\s*hardware\s+ethernet\s+([0-9a-fA-F:]+);/) {
+            $current_lease{mac} = $1;
+            $c->app->log->debug("  PARSED MAC: $1");
+            next;
+        }
+
+        # client-hostname "myhost";
+        if ($line =~ /^\s*client-hostname\s+"([^"]*)";/) {
+            $current_lease{name} = $1;
+            $c->app->log->debug("  PARSED HOSTNAME: $1");
+            next;
+        }
+
+        # uid "....";  (on l'ignore pour l'instant)
+        if ($line =~ /^\s*uid\s+/) {
+            $c->app->log->debug("  IGNORED uid line");
+            next;
+        }
+
+        # binding state, next binding state, rewind binding state
+        if ($line =~ /^\s*(binding state|next binding state|rewind binding state)\s+/) {
+            $current_lease{binding} = $line;
+            $c->app->log->debug("  PARSED binding: $line");
+            next;
+        }
+
+        # set vendor-class-identifier = "android-dhcp-16";
+        if ($line =~ /^\s*set\s+vendor-class-identifier\s*=\s*"([^"]*)";/) {
+            $current_lease{vendor_class} = $1;
+            $c->app->log->debug("  PARSED vendor-class: $1");
+            next;
+        }
+
+        # Log unparsed lines for debugging
+        $c->app->log->debug("  UNPARSED LINE: $line");
+    }
+
+    close(FILE);
+    $c->app->log->info("File parsing complete. Processed $lease_count lines, found " . scalar(keys %seen_mac) . " unique MACs");
+
+#------------------------------------------------------------------
+# Maintenant, %seen_mac contient la DERNIÈRE entrée pour chaque MAC.
+# On construit @results dans le format attendu par le reste du code.
+#------------------------------------------------------------------
+
+@results = ();
+my @liste_connected = ();
+my $arp_check_count = 0;
+
+$c->app->log->debug("BUILDING RESULTS from " . scalar(keys %seen_mac) . " MACs");
+
+foreach my $mac (keys %seen_mac) {
+    # FIXED: Dereference the stored hash reference
+    my $lease = $seen_mac{$mac};
+    
+    $c->app->log->debug("MAC=$mac -> lease ref=" . ref($lease));
+    
+    my $ip = $lease->{ip} // '';
+    next unless $ip;
+    $c->app->log->debug("PROCESSING FINAL LEASE: MAC=$mac IP=$ip");
+
+    my $name = $lease->{name} // '';
+
+    # Dates de début et fin au format "YYYY/MM/DD-HH:MM:SS"
+    my $datedeb = ($lease->{start_date} // '') . "-" . ($lease->{start_time} // '');
+    my $datefin = ($lease->{end_date}   // '') . "-" . ($lease->{end_time}   // '');
+
+    my $status = 'dhcpd_NOT_CHECKED';
+
+    if (( $c->param("check") // '') =~ /enabled/ ) {
+        $arp_check_count++;
+        $c->app->log->debug("ARP CHECK #$arp_check_count: Checking IP $ip");
+
+        # Ultra-fast ARP table lookup (no network traffic)
+        my $arp = `arp -n $ip 2>/dev/null`;
+        $c->app->log->debug("ARP RAW for $ip (" . length($arp) . " bytes):\n$arp");
+
+        if ($arp =~ /\Q$ip\E.*ether/i) {
+            push @liste_connected, $name;
+            $status = 'dhcpd_ACTIVE_DEVICE';
+            $c->app->log->debug("ARP MATCH: $ip is ACTIVE (ether found)");
+        } elsif ($arp =~ /(incomplete)/i) {
+            $status = 'dhcpd_WAKE_UP_ACTION';
+            $c->app->log->debug("ARP INCOMPLETE: $ip needs wake-up");
+        } else {
+            $status = 'dhcpd_WAKE_UP_ACTION';
+            $c->app->log->debug("ARP NO MATCH: $ip status=WAKE_UP");
+        }
+    }
+
+    my %ipdetails = (
+        ip     => $ip,
+        name   => $name,
+        wol    => $status,
+        start  => $datedeb,
+        end    => $datefin,
+        mac    => uc($mac),
+    );
+    push @results, \%ipdetails;
+    $c->app->log->debug("ADDED RESULT #" . scalar(@results) . ": IP=$ip NAME='$name' STATUS=$status MAC=$mac");
 }
+
+$c->app->log->info("=== Load_leases END: " . scalar(@results) . " results, " . scalar(@liste_connected) . " connected ===");
+return @results;
+}
+
 
 sub winpopup{
 	my $c = shift;
