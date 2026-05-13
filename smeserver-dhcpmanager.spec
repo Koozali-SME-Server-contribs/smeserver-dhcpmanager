@@ -1,6 +1,6 @@
 %define name smeserver-dhcpmanager
 %define version 2.0.4
-%define release 32
+%define release 33
 
 Summary: provide a dhcp panel in the server-manager for The SME Server
 Name: %{name}
@@ -25,6 +25,9 @@ AutoReqProv: no
 Implementation of some feature arround dhcp clients like : wol, cleaning dhcpd.leases, Scan of your network etc//
 
 %changelog
+* Wed May 13 2026 Jean-Philippe Pialasse <jpp@koozali.org> 2.0.4-33.sme
+- remove old manager panel
+
 * Wed Feb 04 2026 Brian Read <brianr@koozali.org> 2.0.4-32.sme
 - Take out debug line which causes Use of uninitialized value [SME: 13411]
 - Move go back button to top with other buttons [SME: 13411]

@@ -2,8 +2,6 @@
 
 use esmith::Build::CreateLinks qw(:all);
 
-panel_link("dhcpd", "manager");
-
 # our event specific for updating with yum without reboot
 $event = "smeserver-dhcpmanager-update";
 #add here the path to your templates needed to expand
