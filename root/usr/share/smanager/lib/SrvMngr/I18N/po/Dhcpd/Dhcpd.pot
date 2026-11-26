@@ -1,0 +1,246 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: smeserver-manager Dhcpd module\n"
+"POT-Creation-Date: 2026-11-26 10:29+0000\n"
+"PO-Revision-Date: 2026-11-26 10:29+0000\n"
+"Last-Translator: unassigned\n"
+"Language-Team: unassigned\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#. SUCCESSFULLY_DELETED_THE_CLIENT
+msgid "SUCCESSFULLY_DELETED_THE_CLIENT"
+msgstr ""
+
+#. Action
+msgid "dhcpd_ACTION"
+msgstr ""
+
+#. Active Device
+msgid "dhcpd_ACTIVE_DEVICE"
+msgstr ""
+
+#. Always check the status of computers (Disabled is much faster)
+msgid "dhcpd_CHECK_CLIENT_STATUS"
+msgstr ""
+
+#. Return to the main panel
+msgid "dhcpd_CLICK_HERE_TO_MAIN_PANEL"
+msgstr ""
+
+#. Custom DNS
+msgid "dhcpd_CUSTOM_DNS_STATUS"
+msgstr ""
+
+#. Enable custom DNS servers.
+msgid "dhcpd_CUSTOM_DNS_TITLE"
+msgstr ""
+
+#. Gateway address
+msgid "dhcpd_CUSTOM_GATEWAY_ADDRESS"
+msgstr ""
+
+#. Custom gateway
+msgid "dhcpd_CUSTOM_GATEWAY_STATUS"
+msgstr ""
+
+#. Enable a custom gateway address.
+msgid "dhcpd_CUSTOM_GATEWAY_TITLE"
+msgstr ""
+
+#. Custom lease time
+msgid "dhcpd_CUSTOM_LEASETIME"
+msgstr ""
+
+#. Set the lease time (default is 86400 seconds).
+msgid "dhcpd_CUSTOM_LEASETIME_TITLE"
+msgstr ""
+
+#. WINS Server address
+msgid "dhcpd_CUSTOM_WINSERVER_ADDRESS"
+msgstr ""
+
+#. WINS Server
+msgid "dhcpd_CUSTOM_WINSERVER_STATUS"
+msgstr ""
+
+#. Enable a WINS Server.
+msgid "dhcpd_CUSTOM_WINSERVER_TITLE"
+msgstr ""
+
+#. DHCP Manager
+msgid "dhcpd_DHCP manager"
+msgstr ""
+
+#. DHCP server settings
+msgid "dhcpd_DHCPD_SETTINGS_TITLE"
+msgstr ""
+
+#. DHCP End
+msgid "dhcpd_DHCP_END"
+msgstr ""
+
+#. Incorrect range of IPs, the range of IP address allocation must not include the server address, Update unsuccessfull
+msgid "dhcpd_DHCP_RANGE_MUST_NOT_INCLUDE_SERVER_IP"
+msgstr ""
+
+#. Incorrect IP in the DHCP range, Update unsuccessfull
+msgid "dhcpd_DHCP_RANGE_WITH_BAD_IP"
+msgstr ""
+
+#. DHCP Start
+msgid "dhcpd_DHCP_START"
+msgstr ""
+
+#. Incorrect range of IPs, the DHCP Start is greater than the DHCP End , Update unsuccessfull
+msgid "dhcpd_DHCP_START_GREATER_DHCP_END_ERRORS"
+msgstr ""
+
+#. Disabled
+msgid "dhcpd_DISABLED"
+msgstr ""
+
+#. Incorrect IP for DNS servers, Update unsuccessfull
+msgid "dhcpd_DNS_SERVER_WITH_BAD_IP"
+msgstr ""
+
+#. Enabled
+msgid "dhcpd_ENABLED"
+msgstr ""
+
+#. End Date
+msgid "dhcpd_END_DATE"
+msgstr ""
+
+#. Incorrect IP for Gateway, Update unsuccessfull
+msgid "dhcpd_GATEWAY_BAD_IP"
+msgstr ""
+
+#. Send Global Netsend WinPopup
+msgid "dhcpd_GLOBAL_WINPOPUP"
+msgstr ""
+
+#. Ip Address
+msgid "dhcpd_IP"
+msgstr ""
+
+#. MAC Address
+msgid "dhcpd_MAC_ADDRESS"
+msgstr ""
+
+#. Managing DHCP clients
+msgid "dhcpd_MANAGING_DHCP_CLIENT"
+msgstr ""
+
+#. Network Name
+msgid "dhcpd_NETWORK_NAME"
+msgstr ""
+
+#. Not Checked...
+msgid "dhcpd_NOT_CHECKED"
+msgstr ""
+
+#. Primary DNS
+msgid "dhcpd_PRIMARY_DNS_ADDRESS"
+msgstr ""
+
+#. Refresh the list
+msgid "dhcpd_REFRESH"
+msgstr ""
+
+#. Remove
+msgid "dhcpd_REMOVE"
+msgstr ""
+
+#. Remove all leases
+msgid "dhcpd_REMOVE_ALL_LEASES"
+msgstr ""
+
+#. You are about to remove a client from the dhcpd.leases file.
+msgid "dhcpd_REMOVE_A_DHCP_LEASE_ACTION"
+msgstr ""
+
+#. Save/Restart
+msgid "dhcpd_SAVE/RESTART"
+msgstr ""
+
+#. After changing settings above, you must save and restart dhcpd.
+msgid "dhcpd_SAVE_TITLE"
+msgstr ""
+
+#. Scanning your network, the time needed depends on your subnet mask
+msgid "dhcpd_SCANNING_NETWORK_TITLE"
+msgstr ""
+
+#. Scan your network
+msgid "dhcpd_SCAN_YOUR_NETWORK"
+msgstr ""
+
+#. Secondary DNS
+msgid "dhcpd_SECONDARY_DNS_ADDRESS"
+msgstr ""
+
+#. Start Date
+msgid "dhcpd_START_DATE"
+msgstr ""
+
+#. Status - click for WOL
+msgid "dhcpd_STATUS_CLICK_FOR_WOL"
+msgstr ""
+
+#. State of DHCPD
+msgid "dhcpd_STATUS_DHCP_SERVER"
+msgstr ""
+
+#. Successfull request to wake up the client. The computer may take time to wake up.
+msgid "dhcpd_SUCCESSFULLY_CLIENT_WOL_REQUEST"
+msgstr ""
+
+#. Successfully saved settings
+msgid "dhcpd_SUCCESSFULLY_SAVED_SETTINGS"
+msgstr ""
+
+#. Tertiary DNS
+msgid "dhcpd_TERTIARY_DNS_ADDRESS"
+msgstr ""
+
+#. <font color=\"red\">Wake-Up...</font>
+msgid "dhcpd_WAKE_UP_ACTION"
+msgstr ""
+
+#. You are about to wake up  a remote computer.
+msgid "dhcpd_WAKING_A_REMOTE_COMPUTER"
+msgstr ""
+
+#. Incorrect IP for WINS Server, Update unsuccessfull
+msgid "dhcpd_WINSSERVER_BAD_IP"
+msgstr ""
+
+#. Check each lease IP to see if it alive
+msgid "dhcpd_expanded_leases_with_check"
+msgstr ""
+
+#. Just show all the leases in the lease file
+msgid "dhcpd_expanded_scan_leases"
+msgstr ""
+
+#. Just scan the network showing live IPs, ignoring the lease file - use this if you are not using dhcp
+msgid "dhcpd_expanded_scan_network"
+msgstr ""
+
+#. Scan for live leases
+msgid "dhcpd_scan_for_live_leases"
+msgstr ""
+
+#. Show all leases
+msgid "dhcpd_scan_leases"
+msgstr ""
+
+#. All Leases
+msgid "dhcpd_showing_all_leases"
+msgstr ""
+
+#. All leases with live indication
+msgid "dhcpd_showing_live_status"
+msgstr ""

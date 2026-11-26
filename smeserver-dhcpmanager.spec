@@ -1,6 +1,6 @@
 %define name smeserver-dhcpmanager
 %define version 2.0.4
-%define release 33
+%define release 34
 
 Summary: provide a dhcp panel in the server-manager for The SME Server
 Name: %{name}
@@ -11,9 +11,11 @@ License: GNU GPL version 2
 URL: http://www.contribs.org
 Group: SMEserver/addon
 BuildRoot: %{_tmppath}/%{name}-buildroot
-#Prefix: %{_prefix}
+#PreAdd in po files: %{_prefix}
 BuildArchitectures: noarch
 BuildRequires: smeserver-devtools
+BuildRequires: gettext
+
 Requires: smeserver-release >= 9.0
 Requires: smeserver-base >= 5.8.0-93
 Requires: net-tools
@@ -25,6 +27,9 @@ AutoReqProv: no
 Implementation of some feature arround dhcp clients like : wol, cleaning dhcpd.leases, Scan of your network etc//
 
 %changelog
+* Thu Nov 26 2026 Brian Read <brianr@koozali.org> 2.0.4-34.sme
+- Add in po files [SME: 13867]
+
 * Wed May 13 2026 Jean-Philippe Pialasse <jpp@koozali.org> 2.0.4-33.sme
 - remove old manager panel
 
@@ -69,7 +74,7 @@ Implementation of some feature arround dhcp clients like : wol, cleaning dhcpd.l
 * Tue Sep 23 2025 Brian Read <brianr@koozali.org> 2.0.4-21.sme
 - Change $config to config in layout file(s) [SME: 13171]
 
-* Sun Sep 08 2024 fix-e-smith-pkg.sh by Trevor Batley <trevor@batley.id.au> 2.0.4-20.sme
+* Sun Sep 08 2024 Add in po files-e-smith-pkg.sh by Trevor Batley <trevor@batley.id.au> 2.0.4-20.sme
 - Fix e-smith references in smeserver-dhcpmanager [SME: 12732]
 
 * Sat Sep 07 2024 cvs2git.sh aka Brian Read <brianr@koozali.org> 2.0.4-19.sme
@@ -90,11 +95,11 @@ Implementation of some feature arround dhcp clients like : wol, cleaning dhcpd.l
 - Fix JS error on load and typo in table class name [SME: 12468]
 
 * Sat Dec 30 2023 Brian Read <brianr@koozali.org> 2.0.4-15.sme
-- Add more fixes for SM2 panels [SME:11850]
+- Add more Add in po fileses for SM2 panels [SME:11850]
 - Add in Network scan page
 
 * Tue Dec 19 2023 Brian Read <brianr@koozali.org> 2.0.4-14.sme
-- More fixes for SM2 panels [SME:11850]
+- More Add in po fileses for SM2 panels [SME:11850]
 - Remove Winpopup facility (no longer supported by Windose)
 - Show Leases page
 
@@ -189,6 +194,25 @@ rm -rf root/etc/e-smith/templates-custom
 
 %build
 perl createlinks
+# And compile the po files for easy interpretation by I18N in server manager
+for potfile in root/usr/share/smanager/lib/SrvMngr/I18N/po/*/*.pot;
+do
+    #echo "potfile:"$potfile
+    moddir=$(dirname "$potfile")
+    module=$(basename "$potfile" .pot)
+	moduleLC=$(echo "$module" | tr 'A-Z' 'a-z')
+    #echo "moddir:"$moddir" module:"$module" moduleLC:"$moduleLC
+    for pofile in $moddir/*.po; do
+        [ -e "$pofile" ] || continue
+        echo "pofile:"${pofile}
+        lang=$(basename "$pofile" .po)
+        #echo "lang:"$lang
+        install -d "${moddir}/${lang}/LC_MESSAGES"
+        #mkdir -p "${moddir}/${lang}/LC_MESSAGES"
+        msgfmt --check -o "${moddir}/${lang}/LC_MESSAGES/${moduleLC}.mo" "$pofile"
+        echo "module:"$(find "${moddir}/${lang}" -name '*.mo')
+    done
+done
 
 %install
 rm -rf $RPM_BUILD_ROOT

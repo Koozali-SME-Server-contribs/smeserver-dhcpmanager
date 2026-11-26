@@ -96,3 +96,6 @@
     'dhcpd_scan_leases' => 'Show all leases',
     'dhcpd_showing_all_leases' => 'All Leases',
     'dhcpd_showing_live_status' => 'All leases with live indication',
+# --- keys below auto-added by lex-to-po.pl: found via l()/maketext() in
+# controller/templates but missing from this file. Please verify wording. ---
+'SUCCESSFULLY_DELETED_THE_CLIENT' => 'SUCCESSFULLY_DELETED_THE_CLIENT',  # AUTO-ADDED, needs review -- found at Dhcpd.pm:452
